@@ -39,27 +39,27 @@ private val moduleData = SwerveModule.Data(
 )
 private val drivetrain: EncoderHolonomicDrivetrain = talonFXHolonomicDrivetrain(
     topLeft = SwerveModule(
-        falcon(canId = 6),
-        CANcoder(5).asChargerEncoder(),
-        falcon(canId = 4),
+        turnMotor = falcon(canId = 6),
+        turnEncoder = CANcoder(5).asChargerEncoder(),
+        driveMotor = falcon(canId = 4),
         moduleData
     ),
     topRight = SwerveModule(
-        falcon(canId = 6),
-        CANcoder(5).asChargerEncoder(),
-        falcon(canId = 4),
+        turnMotor = falcon(canId = 6),
+        turnEncoder = CANcoder(5).asChargerEncoder(),
+        driveMotor = falcon(canId = 4),
         moduleData
     ),
     bottomLeft = SwerveModule(
-        falcon(canId = 6),
-        CANcoder(5).asChargerEncoder(),
-        falcon(canId = 4),
+        turnMotor = falcon(canId = 6),
+        turnEncoder = CANcoder(5).asChargerEncoder(),
+        driveMotor = falcon(canId = 4),
         moduleData
     ),
     bottomRight = SwerveModule(
-        falcon(canId = 6),
-        CANcoder(5).asChargerEncoder(),
-        falcon(canId = 4),
+        turnMotor = falcon(canId = 6),
+        turnEncoder = CANcoder(5).asChargerEncoder(),
+        driveMotor = falcon(canId = 4),
         moduleData
     ),
     gyro = NavX(),
