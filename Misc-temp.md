@@ -2,11 +2,6 @@
 
 
 ### Sensor wrappers: 
-The Limelight, DriverCamManager(manages driver cams plugged into roborio), navX now have been wrapped into objects for easier use.
-
-Defined with: ```NavX()```, ```DriverCamManager(totalCameras = 3)```, ```limelight()```
-
-NavX features: split into gyroscope, accelerometer and compass. Provides heading.
 
 ### Motor Wrappers
 Wraps motors such as the neo, the falcon, etc.
