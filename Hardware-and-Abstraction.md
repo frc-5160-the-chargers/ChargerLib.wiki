@@ -6,6 +6,10 @@ ChargerLib solves this problem with wrapper classes and interfaces, which abstra
 
 Most wrapper classes start with the term "Charger" as a prefix; for instance, ```ChargerCANcoder()```, ```ChargerCANSparkMax()```, and ```ChargerPhotonCam()```.
 
+Disclaimer: the subsystem implementations below are non-advantagekit. To see advantagekit implementations, check the AdvantageKit Wrapper section.
+
+
+
 # Encoders
 
 Encoders within chargerlib are handled via 2 interfaces: 
@@ -15,17 +19,55 @@ Encoders within chargerlib are handled via 2 interfaces:
 
 For most use cases, you should simply use the ```Encoder``` interface, which extends both ```PositionEncoder``` and ```VelocityEncoder```. 
 
-Example usage:
-
 ```kotlin
-   
-   public class SingleJointedArm(val encoder: Encoder){
+   public class SingleJointedArm(val encoder: Encoder, ...){
        public val position: Angle get() = encoder.angularPosition
-       public val velocity: Angle get() = encoder.angularPosition
-
+       public val velocity: AngularVelocity get() = encoder.angularPosition
    }
+   
+   // ChargerCANcoder implements Encoder
+   val armInstance = SingleJointedArm(ChargerCANcoder(5), ...)
 ``` 
 
-Disclaimer: the below implementation is a non-advantagekit implementation. To see advantagekit implementations, check the AdvantageKit Wrapper section.
+Encoder implementing classes: ```ChargerCANcoder(id)``` and ```ChargerQuadEncoder(port)```(WPILib encoder wrapper)
+PositionEncoder implementing classes: ```AnalogPotentiometerEncoder(port)``` and ```ChargerDutyCycleEncoder(id)```
+
+# Motor Controllers
+
+WPILib already contains the ```MotorController``` interface, which abstracts away most motor controller functions, including setting power and voltage. However, this does not encompass the motor's built in encoder. Thus, ChargerLib has an ```EncoderMotorController``` interface, which adds a subclassed ```Encoder``` to the ```MotorController``` interface.
+
+```kotlin
+   public class Elevator(val motor: EncoderMotorController, ...){
+       public val position: Distance get() = motor.encoder.angularPosition * 5.meters // * 5 meters transforms the Angle into a Distance
+       public val velocity: Velocity get() = motor.encoder.angularVelocity * 5.meters // * 5 meters transforms the AngularVelocity into a Velocity
+   }
+   
+   // neoSparkMax implements Encoder
+   val elevatorInstance = Elevator(neoSparkMax(6), ...)
+```
+
+In addition, the 2024 version of ChargerLib includes the ```SmartEncoderMotorController``` interface, which allows you to fetch the temperature(```motor.tempCelsius```), applied current(```motor.appliedCurrent```) and applied voltage(```motor.appliedVoltage```) of the motor. Because Kmeasure does not support temperature units, the temperature unit returned is in degrees celsius.
+
+Implementing classes of EncoderMotorController(and SmartEncoderMotorController):
+```ChargerCANSparkMax(id)```, ```ChargerTalonFX(id)```, ```ChargerTalonSRX(id)```
+
+Upcoming(unreleased) implementations:
+```ChargerCANSparkFlex(id)```
+
+
+# Gyroscopes, HeadingProvider and IMU
+
+A very basic version of the 
+
+
+# Configuration of Motors, Encoders, and other hardware
+
+
+
+
+
+
+
+
 
 
