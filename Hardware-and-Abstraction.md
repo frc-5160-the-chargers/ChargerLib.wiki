@@ -32,6 +32,8 @@ For most use cases, you should simply use the ```Encoder``` interface, which ext
 Encoder implementing classes: ```ChargerCANcoder(id)``` and ```ChargerQuadEncoder(port)```(WPILib encoder wrapper)
 PositionEncoder implementing classes: ```AnalogPotentiometerEncoder(port)``` and ```ChargerDutyCycleEncoder(id)```
 
+
+
 # Motor Controllers
 
 WPILib already contains the ```MotorController``` interface, which abstracts away most motor controller functions, including setting power and voltage. However, this does not encompass the motor's built in encoder. Thus, ChargerLib has an ```EncoderMotorController``` interface, which adds a subclassed ```Encoder``` to the ```MotorController``` interface.
@@ -55,12 +57,78 @@ Upcoming(unreleased) implementations:
 ```ChargerCANSparkFlex(id)```
 
 
+
 # Gyroscopes, HeadingProvider and IMU
 
-A very basic version of the 
+A basic class that can return the heading of the robot is represented as a ```HeadingProvider```, which is accessed using the ```heading``` property:
 
+```kotlin
+val headingProvider: HeadingProvider = EncoderDifferentialDrivetrain(...)
+val headingProviderTwo: HeadingProvider = ChargerNavX()
+
+val heading: Angle get() = headingProviderTwo.heading
+```
+
+In addition, there are the ```ThreeAxisGyroscope```, ```ThreeAxisAccelerometer``` and ```ThreeAxisSpeedometer``` classes, which measure angle, acceleration and velocity, respectively, in all 3 axes. For instance:
+
+```kotlin
+val navX = ChargerNavX()
+val gyroscope: ThreeAxisGyroscope = navX.gyroscope
+
+println(gyroscope.yaw) // Angle
+
+val accelerometer: ThreeAxisAccelerometer = navX.accelerometer
+
+println(accelerometer.xAcceleration) // Acceleration
+
+val speedometer: ThreeAxisSpeedometer = navX.speedometer
+
+println(accelerometer.xVelocity) // Velocity
+```
+
+classes that provide the function of all 3 interfaces, a HeadingProvider, and more are abstracted via the IMU interface.
+This interface contains properties for a ```gyroscope```, ```accelerometer```, ``speedometer``` and ```compass```(which is a HeadingProvider). It also provides a reset() functions, altitude measurements(via the ```altitude``` nullable distance property), and is itself a ```HeadingProvider```.
+
+```
+val pigeon: IMU = ChargerPigeon2()
+
+println(pigeon.altitude)
+
+println(pigeon.gyroscope.yaw)
+
+println(pigeon.accelerometer.xAcceleration)
+
+println(pigeon.heading) // fused heading
+
+println(pigeon.compass.heading) // compass heading
+```
+IMU implementing classes(also implement HeadingProvider): ```ChargerPigeon2()```, ```ChargerNavX()```
+HeadingProvider implementing classes: drivetrain subsystems
 
 # Configuration of Motors, Encoders, and other hardware
+
+Instead of being configured within the subsytem, ChargerLib hardware classes that are configurable all have the option to configure themselves BEFORE they are passed into the subsystem. This allows for the use of other abstract interfaces that don't nessecarily provide configuration.
+ 
+Configuration in ChargerLib is abstracted using the ```HardwareConfiguration``` and ```HardwareConfigurable<HardwareConfiguration>``` interfaces.
+
+All configuration objects implement the ```HardwareConfiguration``` marker interface:
+
+```kotlin
+class SparkMaxConfiguration(...): HardwareConfiguration
+```
+
+While configurable hardware implements the ```HardwareConfigurable<C: HardwareConfiguration>``` interface:
+
+```kotlin
+class ChargerCANSparkMax(...): HardwareConfigurable<SparkMaxConfiguration>{
+    override fun configure(configuration: SparkMaxConfiguration){...}
+}
+```
+All HardwareConfigurable's must implement the ```configure``` function, w hichconfigures the class.
+
+While not enforced, it is standard for HardwareConfiguration's to have only nullable input parameters, with null representing an unconfigured parameter. This allows for configuration multiple times without overriding existing configs.
+
+
 
 
 
