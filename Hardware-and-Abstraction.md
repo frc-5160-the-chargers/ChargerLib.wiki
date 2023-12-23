@@ -86,7 +86,7 @@ val speedometer: ThreeAxisSpeedometer = navX.speedometer
 println(accelerometer.xVelocity) // Velocity
 ```
 
-classes that provide the function of all 3 interfaces, a HeadingProvider, and more are abstracted via the IMU interface.
+Classes that provide the function of all 3 interfaces, a HeadingProvider, and more are abstracted via the IMU interface.
 This interface contains properties for a ```gyroscope```, ```accelerometer```, ``speedometer``` and ```compass```(which is a HeadingProvider). It also provides a reset() functions, altitude measurements(via the ```altitude``` nullable distance property), and is itself a ```HeadingProvider```.
 
 ```
