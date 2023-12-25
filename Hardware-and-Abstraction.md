@@ -20,13 +20,13 @@ Encoders within chargerlib are handled via 2 interfaces:
 For most use cases, you should simply use the ```Encoder``` interface, which extends both ```PositionEncoder``` and ```VelocityEncoder```. 
 
 ```kotlin
-   public class SingleJointedArm(val encoder: Encoder, ....){
+   public class SingleJointedArm(val encoder: Encoder, .....){
        public val position: Angle get() = encoder.angularPosition
        public val velocity: AngularVelocity get() = encoder.angularPosition
    }
    
    // ChargerCANcoder implements Encoder
-   val armInstance = SingleJointedArm(ChargerCANcoder(5), ....)
+   val armInstance = SingleJointedArm(ChargerCANcoder(5), .....)
 ``` 
 
 Finally, the ```TimestampedEncoder``` associates timestamped values with encoder readings. For instance:
