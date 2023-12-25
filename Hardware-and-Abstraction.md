@@ -113,7 +113,7 @@ println(pigeon.heading) // fused heading
 
 println(pigeon.compass.heading) // compass heading
 ```
-IMU implementing classes(also implement HeadingProvider): ```ChargerPigeon2()```, ```ChargerNavX()```
+IMU implementing classes(also implement HeadingProvider): ```ChargerPigeon2()```, ```ChargerNavX()```.
 HeadingProvider implementing classes: drivetrain subsystems
 
 Finally, there is the ```ZeroableHeadingProvider``` interface that adds the ```zeroHeading()``` function in addition to being able to provide heading.
@@ -153,7 +153,9 @@ F. ```fun removeRequirement()```: Removes the requirement of the overarching vis
 
 G. ```fun reset()```: resets the vision pipeline. This usually involves resetting the pipeline index of the overarching vision camera, but it can do other things. Recommended to call at the initialize() block of commands and the init{} block of subsystems.
 
+
 Implemented methods:
+
 A. ```val bestTarget: R?```: Simply fetches the best result from the visionData getter, returning null if no targets are present.
 
 A. ```fun distanceToTarget(targetHeight: Distance)```: calculates the horizontal distance to target using the lens height and mount angle.
