@@ -119,6 +119,60 @@ HeadingProvider implementing classes: drivetrain subsystems
 Finally, there is the ```ZeroableHeadingProvider``` interface that adds the ```zeroHeading()``` function in addition to being able to provide heading.
 
 
+# Vision
+Note: most of this is untested on the real robot as of 2024; bug fixes might be coming soon.
+
+Instead of providing abstractions per vision camera, ChargerLib provides the nessecary abstractions for every vision pipeline. 
+
+Tracked vision targets are represented with the ```VisionResult``` sealed class. At the moment, there are 3 supported ```VisionResult```s: 
+
+A. ```VisionResult.Generic(tx: Double, ty: Double, areaPercent: Double)```, which represents a Generic vision target(I.E a color target or a (now removed) retroreflective target).
+B. ```VisionResult.AprilTag(tx, ty, areaPercent, id: Int, targetTransformFromCam: UnitTransform3d)```, which represents an AprilTag vision target. The id represents the fiducial ID of the tag.
+C. ```VisionResult.ML(tx, ty, areaPercent, id: Int)```, which represents a ML vision target. The id represents the classified ID of the target.
+
+```NonLoggableVisionData<R: VisionResult>``` represents a compendium of many ```VisionResult```'s(vision targets), where there is data on the best target, other targets found, and the timestamp of the results. On the other hand, ```VisionData<R: VisionResult>``` is vision data that can be logged to AdvantageKit(see more in the AdvantageKit section).
+
+The interface ```VisionPipeline<R: VisionResult>``` represents a vision pipeline that can fetch ```VisionResult```s and ```VisionData<R>``` of a certain type.
+
+Nessecary implementing methods and properties include:
+
+A. ```val visionData: NonLoggableVisionData<R>?```: represents the current vision results/targets obtained.  
+B. ```val index: Int```: the pipeline index of the VisionPipeline.
+C. ```val lensHeight: Distance```: self explanatory; used for distance to target calculation.
+D. ```val mountAngle: Angle```: self explanatory; used for distance to target calculation.
+E. ```fun require()```: Requires the overarching vision camera, preventing other places from requiring it at the same time. Recommended to call at the start of commands.
+F. ```fun removeRequirement()```: Removes the requirement of the overarching vision camera. This MUST BE CALLED at the end of all commands.
+G. ```fun reset()```: resets the vision pipeline. This usually involves resetting the pipeline index of the overarching vision camera, but it can do other things. Recommended to call at the initialize() block of commands and the init{} block of subsystems.
+
+Implemented methods:
+A. ```val bestTarget: R?```: Simply fetches the best result from the visionData getter, returning null if no targets are present.
+A. ```fun distanceToTarget(targetHeight: Distance)```: calculates the horizontal distance to target using the lens height and mount angle.
+B. ```fun diagonalDistanceToTarget(targetHeight: Distance)```: calculates the diagonal distance to target using the lens height and mount angle.
+
+Example usage:
+
+```kotlin
+val ll = ChargerLimelight(LENS_HEIGHT, MOUNT_ANGLE)
+var apriltagPipeline: VisionPipeline<VisionResult.AprilTag> = ll.ApriltagPipeline(6, ...)
+
+apriltagPipeline.reset()
+apriltagPipeline.require()
+
+println(apriltagPipeline.bestTarget?.tx)
+println(apriltagPipeline.visionData?.otherTargets?.get(1)?.targetTransformFromCam)
+
+var apriltagPipeline = ChargerPhotonCam("5160 photon cam", ...).ApriltagPipeline(5, ...)
+
+apriltagPipeline.removeRequirement()
+```
+
+Finally, a simpler ```Classifier<T>``` interface exists for purely neural classifier pipelines. This contains the same reset(), require() and removeRequirement() functions as VisionPipeline; however, it only has 1 getter(itemType: T).
+
+# Pose Estimation
+
+Pose estimation is always controlled using the ```RobotPoseSupplier``` interface.
+
+
 
 # Configuration of Motors, Encoders, and other hardware
 
@@ -143,18 +197,24 @@ All HardwareConfigurable's must implement the ```configure``` function, which co
 
 While not enforced, it is standard for HardwareConfiguration's to have only nullable input parameters, with null representing an unconfigured parameter. This allows for configuration multiple times without overriding existing configs.
 
+It is usually customary for ```MotorConfigurable```s to have inline factory functions which accept a "configure" function in the end that is applied to a new configuration before configuring the motor. For instance:
 
+```kotlin
+var sparkMax1 = ChargerCANSparkMax(6)
+sparkMax1 = neoSparkMax(6){
+    // this block has the context of a SparkMaxConfiguration(essentially equivalent to calling the function WITHIN the config class itself).
+    inverted = false
+    voltageCompensationNominalVoltage = 12.volts
+    ....
+}
 
+val talonFX = falcon(6){
+    // this block has the context of a TalonFXConfiguration(essentially equivalent to calling the function WITHIN the config class itself).
+    forwardSoftLimitEnable = true
+    forwardSoftLimitTreshold = Angle(5.0)
+}
 
-
-
-
-
-
-
-
-
-
+```
 
 
 
