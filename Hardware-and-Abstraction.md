@@ -127,8 +127,11 @@ Instead of providing abstractions per vision camera, ChargerLib provides the nes
 Tracked vision targets are represented with the ```VisionResult``` sealed class. At the moment, there are 3 supported ```VisionResult```s: 
 
 A. ```VisionResult.Generic(tx: Double, ty: Double, areaPercent: Double)```, which represents a Generic vision target(I.E a color target or a (now removed) retroreflective target).
+
 B. ```VisionResult.AprilTag(tx, ty, areaPercent, id: Int, targetTransformFromCam: UnitTransform3d)```, which represents an AprilTag vision target. The id represents the fiducial ID of the tag.
+
 C. ```VisionResult.ML(tx, ty, areaPercent, id: Int)```, which represents a ML vision target. The id represents the classified ID of the target.
+
 
 ```NonLoggableVisionData<R: VisionResult>``` represents a compendium of many ```VisionResult```'s(vision targets), where there is data on the best target, other targets found, and the timestamp of the results. On the other hand, ```VisionData<R: VisionResult>``` is vision data that can be logged to AdvantageKit(see more in the AdvantageKit section).
 
@@ -137,7 +140,7 @@ The interface ```VisionPipeline<R: VisionResult>``` represents a vision pipeline
 Nessecary implementing methods and properties include:
 
 A. ```val visionData: NonLoggableVisionData<R>?```: represents the current vision results/targets obtained.
-  
+
 B. ```val index: Int```: the pipeline index of the VisionPipeline.
 
 C. ```val lensHeight: Distance```: self explanatory; used for distance to target calculation.
