@@ -20,13 +20,13 @@ Encoders within chargerlib are handled via 2 interfaces:
 For most use cases, you should simply use the ```Encoder``` interface, which extends both ```PositionEncoder``` and ```VelocityEncoder```. 
 
 ```kotlin
-   public class SingleJointedArm(val encoder: Encoder, ...){
+   public class SingleJointedArm(val encoder: Encoder, ....){
        public val position: Angle get() = encoder.angularPosition
        public val velocity: AngularVelocity get() = encoder.angularPosition
    }
    
    // ChargerCANcoder implements Encoder
-   val armInstance = SingleJointedArm(ChargerCANcoder(5), ...)
+   val armInstance = SingleJointedArm(ChargerCANcoder(5), ....)
 ``` 
 
 Finally, the ```TimestampedEncoder``` associates timestamped values with encoder readings. For instance:
@@ -50,13 +50,13 @@ PositionEncoder implementing classes: ```AnalogPotentiometerEncoder(port)``` and
 WPILib already contains the ```MotorController``` interface, which abstracts away most motor controller functions, including setting power and voltage. However, this does not encompass the motor's built in encoder. Thus, ChargerLib has an ```EncoderMotorController``` interface, which adds a subclassed ```Encoder``` to the ```MotorController``` interface.
 
 ```kotlin
-   public class Elevator(val motor: EncoderMotorController, ...){
+   public class Elevator(val motor: EncoderMotorController, ....){
        public val position: Distance get() = motor.encoder.angularPosition * 5.meters // * 5 meters transforms the Angle into a Distance
        public val velocity: Velocity get() = motor.encoder.angularVelocity * 5.meters // * 5 meters transforms the AngularVelocity into a Velocity
    }
    
    // neoSparkMax implements Encoder
-   val elevatorInstance = Elevator(neoSparkMax(6), ...)
+   val elevatorInstance = Elevator(neoSparkMax(6), ....)
 ```
 
 In addition, the 2024 version of ChargerLib includes the ```SmartEncoderMotorController``` interface, which allows you to fetch the temperature(```motor.tempCelsius```), applied current(```motor.appliedCurrent```) and applied voltage(```motor.appliedVoltage```) of the motor. Because Kmeasure does not support temperature units, the temperature unit returned is in degrees celsius.
@@ -74,7 +74,7 @@ Upcoming(unreleased) implementations:
 A basic class that can return the heading of the robot is represented as a ```HeadingProvider```, which is accessed using the ```heading``` property:
 
 ```kotlin
-val headingProvider: HeadingProvider = EncoderDifferentialDrivetrain(...)
+val headingProvider: HeadingProvider = EncoderDifferentialDrivetrain(....)
 val headingProviderTwo: HeadingProvider = ChargerNavX()
 
 val heading: Angle get() = headingProviderTwo.heading
@@ -166,7 +166,7 @@ Example usage:
 
 ```kotlin
 val ll = ChargerLimelight(LENS_HEIGHT, MOUNT_ANGLE)
-var apriltagPipeline: VisionPipeline<VisionResult.AprilTag> = ll.ApriltagPipeline(6, ...)
+var apriltagPipeline: VisionPipeline<VisionResult.AprilTag> = ll.ApriltagPipeline(6, ....)
 
 apriltagPipeline.reset()
 apriltagPipeline.require()
@@ -174,7 +174,7 @@ apriltagPipeline.require()
 println(apriltagPipeline.bestTarget?.tx)
 println(apriltagPipeline.visionData?.otherTargets?.get(1)?.targetTransformFromCam)
 
-var apriltagPipeline = ChargerPhotonCam("5160 photon cam", ...).ApriltagPipeline(5, ...)
+var apriltagPipeline = ChargerPhotonCam("5160 photon cam", ....).ApriltagPipeline(5, ....)
 
 apriltagPipeline.removeRequirement()
 ```
@@ -194,14 +194,14 @@ Configuration in ChargerLib is abstracted using the ```HardwareConfiguration``` 
 All configuration objects implement the ```HardwareConfiguration``` interface, which has no required implementation of it's own:
 
 ```kotlin
-class SparkMaxConfiguration(...): HardwareConfiguration
+class SparkMaxConfiguration(....): HardwareConfiguration
 ```
 
 While configurable hardware implements the ```HardwareConfigurable<C: HardwareConfiguration>``` interface:
 
 ```kotlin
-class ChargerCANSparkMax(...): HardwareConfigurable<SparkMaxConfiguration>{
-    override fun configure(configuration: SparkMaxConfiguration){...}
+class ChargerCANSparkMax(....): HardwareConfigurable<SparkMaxConfiguration>{
+    override fun configure(configuration: SparkMaxConfiguration){....}
 }
 ```
 All HardwareConfigurable's must implement the ```configure``` function, which configures the class.
