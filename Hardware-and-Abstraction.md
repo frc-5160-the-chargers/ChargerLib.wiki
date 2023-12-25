@@ -136,17 +136,25 @@ The interface ```VisionPipeline<R: VisionResult>``` represents a vision pipeline
 
 Nessecary implementing methods and properties include:
 
-A. ```val visionData: NonLoggableVisionData<R>?```: represents the current vision results/targets obtained.  
+A. ```val visionData: NonLoggableVisionData<R>?```: represents the current vision results/targets obtained.
+  
 B. ```val index: Int```: the pipeline index of the VisionPipeline.
+
 C. ```val lensHeight: Distance```: self explanatory; used for distance to target calculation.
+
 D. ```val mountAngle: Angle```: self explanatory; used for distance to target calculation.
+
 E. ```fun require()```: Requires the overarching vision camera, preventing other places from requiring it at the same time. Recommended to call at the start of commands.
+
 F. ```fun removeRequirement()```: Removes the requirement of the overarching vision camera. This MUST BE CALLED at the end of all commands.
+
 G. ```fun reset()```: resets the vision pipeline. This usually involves resetting the pipeline index of the overarching vision camera, but it can do other things. Recommended to call at the initialize() block of commands and the init{} block of subsystems.
 
 Implemented methods:
 A. ```val bestTarget: R?```: Simply fetches the best result from the visionData getter, returning null if no targets are present.
+
 A. ```fun distanceToTarget(targetHeight: Distance)```: calculates the horizontal distance to target using the lens height and mount angle.
+
 B. ```fun diagonalDistanceToTarget(targetHeight: Distance)```: calculates the diagonal distance to target using the lens height and mount angle.
 
 Example usage:
@@ -171,8 +179,6 @@ Finally, a simpler ```Classifier<T>``` interface exists for purely neural classi
 # Pose Estimation
 
 Pose estimation is always controlled using the ```RobotPoseSupplier``` interface.
-
-
 
 # Configuration of Motors, Encoders, and other hardware
 
