@@ -1,6 +1,6 @@
-# How does it work?
+# How does it work, and how do I install dependencies?
 
-At the moment, ChargerLib is a maven repository.
+At the moment, ChargerLib is a maven local repository. Currently, there are plans to move it to another system(I.E WPILib Vendordeps, or maven central); however, these have not been implemented yet
 
 
 
@@ -15,12 +15,21 @@ B. The Dimension class represents a generic unit/dimension, and is used to disti
 val dimensionA: Dimension<Mass0, Length0, Time1, Current0> // dimension = time
 val dimensionB: Dimension<Mass1, LengthN1, Time2, Current1> // represents mass^1 * length^-1 * time^2 * current^1
 ``` 
-C. In order to reduce the amount of lines of code(I.E ```Quantity<Dimension<Time1,...>>```), there are named typealiases for common dimensions and Quantity's. For instance:
+In order to represent a generic Dimension bound, use the AnyDimension(```Dimension<*,*,*,*>```) typealias instead of the Dimension type. 
+
+C. There are named typealiases for common dimensions and Quantity's. For instance:
 ```kotlin
 typealias TimeDimension = Dimension<Mass0, Length0, Time1, Current0>
 typealias Time = Quantity<TimeDimension>
+
+// instead of doing this
+val time: Quantity<Dimension<Mass0, Length0, Time1, Current0>> = Quantity(0.0)
+// you can now do this:
+val time: Time = Time(0.0)
+// or this:
+val time: Quantity<TimeDimension> = Quantity(0.0)
 ```
-D. To convert a Int, Long, or Double into a unit, you can either use ```ofUnit```, or an extension property for base units:
+D. To convert a Int, Long, or Double into a Quantity, you can either use ```ofUnit```, or an extension property for base units:
 ```kotlin
 val time = 5.ofUnit(seconds)
 val time2 = 5.seconds // uses extension property of Double; equivalent to 5.ofUnit(seconds)
