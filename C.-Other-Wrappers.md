@@ -1,4 +1,4 @@
-## PID control
+# PID control
 
 ChargerLib introduces the ```SuperPIDController``` class that adds many improvements onto the base PIDController and ProfiledPIDController classes.
 
@@ -44,6 +44,22 @@ val positionController = SuperPIDController<AngleDimension, VoltageDimension>(
      integralRange = ...,
      selfSustain = true // controls whether or not the controller is sustained every loop; defaults to false!
 )
+
+# Pose, Transform, and Translation 2d/3d
+
+ChargerLib has typesafe units equivalents to all of these classes. The equivalents all start with the Unit prefix.
+Conversion out and in these equivalents are also done with inUnit and ofUnit.
+
+```kotlin
+var pose2d = UnitPose2d(siValue = Pose2d(...))
+pose2d = UnitPose2d(5.0.meters, 6.0.meters, 2.0.radians)
+
+val pose2dWPI = pose2d.inUnit(meters) // converts angle component to Rotation2d, which itself is a typesafe system of measure
+pose2d = pose2dWPI.ofUnit(meters)
+
+
+var translation3d = UnitTranslation3d(...)
+```
 
 
 
